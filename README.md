@@ -1,272 +1,172 @@
-README.md — Payment Instruction Parser & Executor (Node.js + Express)
-📚 Project Overview
+# Payment Instruction Parser & Executor  
+### Node.js • Express • Financial Engine • Zero-Regex Parser
 
-This project implements a financial payment instruction parser and executor, similar to the instruction processing layer inside real-world fintech payment engines.
+A modular, predictable, and fully testable **payment instruction processing engine** that parses natural-language-like instructions, validates them using accounting rules, and executes or schedules the resulting transaction.
 
-It exposes a single endpoint:
+Built for clarity, correctness, and safe long-term collaboration.
 
-POST /payment-instructions
+---
 
+## ✨ Highlights
 
-The API accepts:
+- ✔️ Natural-language-like instruction parsing  
+- ✔️ Zero-regex parser (string operations only)  
+- ✔️ Strict accounting/validation rules  
+- ✔️ Date-based execution & scheduling  
+- ✔️ Complete financial error code framework  
+- ✔️ Clean multi-layer architecture  
+- ✔️ Fully tested (Mocha + Chai)  
+- ✔️ Deployment-ready (Render / Heroku)  
 
-A list of accounts
+---
 
-A natural-language-like instruction (e.g., DEBIT 30 USD FROM ACCOUNT a FOR CREDIT TO ACCOUNT b)
+## 📦 Project Structure
 
-It parses, validates, and executes/schedules the transaction
-
-This solution strictly follows:
-
-The official assessment template structure
-
-Zero regex (parser uses only string operations)
-
-Clean, layered architecture
-
-Clear separation of concerns
-
-Accountant-style debit/credit rules
-
-UTC date comparisons
-
-Proper status codes (AP00, CU01, SY03, etc.)
-
-🏗 Architecture: Designed for Humans + AI Code Assistants
-
-This project uses a layered architecture, optimized for AI agents and human collaborators.
-
-Controller (orchestration)
-   ↓
-Parser Service (NO regex)
-   ↓
-Validation Service (business rules)
-   ↓
-Execution Service (update balances or schedule)
-   ↓
-Response Util (final response format)
-
-🧩 Why this structure is AI-friendly:
-
-Small files, single responsibility → avoids agent confusion
-
-Predictable function names → AI understands context easily
-
-Clear, well-documented data formats → consistent reasoning
-
-Separation of parsing, validation, execution → agents can modify 1 file safely
-
-Explicit error codes & messages centralized → easier automated fixes
-
-📁 Project Structure
+```
 backend-assessment/
 │
 ├── src/
-│   ├── routes/
-│   │   └── paymentRoutes.js               # Route definitions
-│   │
-│   ├── controllers/
-│   │   └── paymentController.js           # Main request handler
-│   │
-│   ├── services/
-│   │   ├── parserService.js               # STRING-ONLY parser (no regex)
-│   │   ├── validationService.js           # Business logic checks
-│   │   ├── executionService.js            # Execute or schedule a transaction
-│   │   └── accountService.js              # Account helpers/lookup
-│   │
-│   ├── utils/
-│   │   ├── dateUtil.js                    # UTC date comparison + validation
-│   │   └── responseUtil.js                # Uniform API response builder
-│   │
-│   ├── middleware/
-│   │   └── errorHandler.js                # Express global error handler
-│   │
-│   └── app.js                             # Express app config
+│   ├── routes/                # Route definitions
+│   ├── controllers/           # Request handlers
+│   ├── services/              # Parser, validation, execution
+│   ├── utils/                 # Date + response helpers
+│   ├── middleware/            # Error handling
+│   └── app.js                 # Express configuration
 │
-├── tests/
-│   ├── parser.test.js
-│   ├── validation.test.js
-│   └── execution.test.js
-│
-├── README.md
-├── package.json
+├── tests/                     # Parser, validation, execution tests
 ├── server.js
-└── .gitignore
+├── package.json
+└── README.md
+```
 
-⚙️ Tech Stack
+---
 
-Node.js (v18+)
+## 🔄 Processing Flow
 
-Express.js
+```
+Incoming Request
+       ↓
+Parser Service
+       ↓
+Validation Service
+       ↓
+Execution Service
+       ↓
+Response Formatter
+       ↓
+Final API Output
+```
 
-JavaScript (Vanilla) — NO TypeScript required
+Each layer has a single responsibility to guarantee predictable behavior and simplify maintenance.
 
-Mocha / Chai (optional, for tests)
+---
 
-Render/Heroku (deployment)
+## 🧾 Supported Instruction Formats
 
-No database is required.
+### DEBIT Format
+```
+DEBIT [amount] [currency] FROM ACCOUNT [A]
+FOR CREDIT TO ACCOUNT [B] [ON date]
+```
 
-🎯 Project Goals
+### CREDIT Format
+```
+CREDIT [amount] [currency] TO ACCOUNT [B]
+FOR DEBIT FROM ACCOUNT [A] [ON date]
+```
 
-Build a mini financial processing engine
+Both ultimately represent:
 
-Support DEBIT and CREDIT instruction formats
+```
+A (debit) → B (credit)
+```
 
-Perform strict parsing using string manipulation
+---
 
-Apply business rules & accounting logic
+## 💱 Supported Currencies
 
-Execute or schedule payments
+- NGN  
+- USD  
+- GBP  
+- GHS  
 
-Return structured, standardised financial responses
+Always returned in uppercase.
 
-🧠 Core Concepts
-## 1. Two Supported Instruction Formats
-DEBIT Format
-DEBIT [amount] [currency] FROM ACCOUNT [A] FOR CREDIT TO ACCOUNT [B] [ON date]
+---
 
-CREDIT Format
-CREDIT [amount] [currency] TO ACCOUNT [B] FOR DEBIT FROM ACCOUNT [A] [ON date]
+## 🕒 Execution Rules
 
+| Rule | Action |
+|------|--------|
+| No date provided | Execute immediately |
+| Date ≤ today | Execute immediately |
+| Date > today | Schedule as pending (AP02), no balance changes |
 
-➡ Both perform the same mechanics:
-Account A loses money → Account B gains money
+---
 
-## 2. Supported Currencies
+## ❗ Error Codes
 
-NGN
+| Category | Code | Meaning |
+|----------|------|---------|
+| Amount | AM01 | Amount must be a positive integer |
+| Currency | CU01 | Currency mismatch |
+| Currency | CU02 | Unsupported currency |
+| Account | AC01 | Insufficient funds |
+| Account | AC02 | Debit and credit accounts cannot be the same |
+| Account | AC03 | Account not found |
+| Account | AC04 | Invalid account ID |
+| Date | DT01 | Invalid date format |
+| Syntax | SY01 | Missing keyword |
+| Syntax | SY02 | Keywords in incorrect order |
+| Syntax | SY03 | Malformed instruction |
+| Success | AP00 | Executed |
+| Pending | AP02 | Scheduled for future |
 
-USD
+---
 
-GBP
+## 🛠 Core Services
 
-GHS
+### parserService.js  
+- Zero regex  
+- Uses only `.split()`, `.trim()`, `.slice()`, `.indexOf()`  
+- Normalizes spacing  
+- Extracts: type, amount, currency, debitAccount, creditAccount, executeBy  
 
-Returned as UPPERCASE always.
+### validationService.js  
+Business rules include:
+- Amount > 0
+- Valid currencies
+- Account existence
+- Currency consistency
+- Insufficient funds
+- Account ID rules
+- Keyword order correctness
+- ISO date format
 
-## 3. Execution Rules
+### executionService.js  
+- Applies debit & credit  
+- Tracks `balance_before`  
+- Determines **successful** vs **pending**  
+- Returns updated accounts
 
-If no ON date → execute now
+### dateUtil.js  
+- Validates ISO dates  
+- Uses UTC for all comparisons  
+- Distinguishes past/today/future dates  
 
-If ON date <= today → execute now
+### responseUtil.js  
+- Single source of final API response shape  
+- Ensures consistent formatting  
 
-If date > today → pending
+---
 
-For pending status, balances DO NOT change
+## 🌐 API Endpoint
 
-## 4. Error Codes
-Category	Code	Meaning
-Amount Error	AM01	Amount must be positive integer
-Currency Error	CU01	Currency mismatch
-Currency Error	CU02	Unsupported currency
-Account Error	AC01	Insufficient funds
-Account Error	AC02	Debit and credit accounts cannot be same
-Account Error	AC03	Account not found
-Account Error	AC04	Invalid account ID
-Date Error	DT01	Invalid date format
-Syntax Error	SY01	Missing required keyword
-Syntax Error	SY02	Keyword order incorrect
-Syntax Error	SY03	Malformed instruction
-Success	AP00	Transaction executed
-Pending	AP02	Transaction scheduled
-🔍 Detailed File Responsibilities
-📄 src/services/parserService.js
-Rules:
+### POST `/payment-instructions`
 
-No regular expressions.
+#### Example Request
 
-Must use:
-
-.indexOf()
-
-.substring()
-
-.slice()
-
-.split(" ")
-
-.trim()
-
-.toLowerCase()
-
-Handle multiple spaces gracefully
-
-Parse fields in exact order
-
-Outputs structured object:
-{
-  type: "DEBIT",
-  amount: 30,
-  currency: "USD",
-  debitAccount: "a",
-  creditAccount: "b",
-  executeBy: null
-}
-
-On error:
-{
-  error: true,
-  code: "SY03",
-  reason: "Malformed instruction"
-}
-
-📄 src/services/validationService.js
-
-Validates:
-
-1. Amount
-2. Supported currency
-3. Same currency between accounts
-4. Account existence
-5. Same account check
-6. Insufficient funds
-7. Account ID character rules
-8. Date format correctness
-9. Keyword order logic
-
-Returns object:
-
-{ error: true, code: "AC01", reason: "Insufficient funds" }
-
-📄 src/services/executionService.js
-
-Handles:
-
-Apply debit/credit
-
-Maintain balance_before
-
-Determine pending vs successful
-
-Preserve original account order
-
-Output:
-
-{
-  updatedAccounts,
-  status: "successful",
-  code: "AP00",
-  reason: "Transaction executed successfully"
-}
-
-📄 src/utils/dateUtil.js
-
-Provides:
-
-isValidDate("2026-09-20")
-
-compareDateUTC("2026-09-20") → "future" or "pastOrToday"
-
-Uses only UTC dates.
-
-📄 src/utils/responseUtil.js
-
-Builds final response exactly matching required output schema.
-
-🔗 API Endpoint Documentation
-POST /payment-instructions
-Request Body:
+```json
 {
   "accounts": [
     { "id": "a", "balance": 230, "currency": "USD" },
@@ -274,8 +174,11 @@ Request Body:
   ],
   "instruction": "DEBIT 30 USD FROM ACCOUNT a FOR CREDIT TO ACCOUNT b"
 }
+```
 
-Success Response
+#### Success Example
+
+```json
 {
   "type": "DEBIT",
   "amount": 30,
@@ -301,108 +204,74 @@ Success Response
     }
   ]
 }
+```
 
-Error Response (Example)
-{
-  "type": "DEBIT",
-  "amount": 30,
-  "currency": "EUR",
-  "debit_account": "a",
-  "credit_account": "b",
-  "execute_by": null,
-  "status": "failed",
-  "status_reason": "Unsupported currency. Only NGN, USD, GBP, and GHS are supported",
-  "status_code": "CU02",
-  "accounts": [
-    {
-      "id": "a",
-      "balance": 230,
-      "balance_before": 230,
-      "currency": "USD"
-    },
-    {
-      "id": "b",
-      "balance": 300,
-      "balance_before": 300,
-      "currency": "USD"
-    }
-  ]
-}
+---
 
-🧪 Test Cases
+## 🧪 Test Coverage
 
-All test cases from the assessment are included.
-They are present as separate .test.js files:
+Covers:
 
-Valid debit execution
+- Valid debit & credit flows  
+- Future-date pending logic  
+- Currency mismatches  
+- Insufficient funds  
+- Unsupported currencies  
+- Negative/decimal amounts  
+- Missing keywords  
+- Incorrect keyword ordering  
+- Malformed instructions  
+- Parser, validation, and execution layers tested individually  
 
-Valid credit format
+---
 
-Case-insensitive keywords
+## 🚀 Deployment
 
-Future date = pending
+### Render
 
-Past date = execute
-
-Currency mismatch
-
-Insufficient funds
-
-Unsupported currency
-
-Same account
-
-Negative amount
-
-Account not found
-
-Decimal amount
-
-Malformed instruction
-
-Tests follow structure:
-
-describe("Parser Tests", () => {
-  it("should parse DEBIT format", () => {});
-  it("should detect invalid amount", () => {});
-});
-
-🚀 Deployment (Render / Heroku)
-Render:
-
-Create a new Web Service
-
-Select GitHub repo
-
-Set build command:
-
+**Build**
+```
 npm install
+```
 
-
-Start command:
-
+**Start**
+```
 node server.js
+```
 
-Heroku:
+### Heroku
+```
 heroku create
 git push heroku main
 heroku open
+```
 
+---
 
-Test via:
+## 🔗 Live API
 
-POST https://your-app.onrender.com/payment-instructions
+```
+POST https://nodejs-payment-parser-assessment.onrender.com/
+```
 
-🧩 AI Collaboration Guidelines
+---
 
-To ensure AI tools modify code safely:
+## 📘 Collaboration Guidelines
 
-1. Always preserve layered architecture
-2. Avoid mixing parsing and validation
-3. Maintain strict “no regex” rule in parser
-4. Ensure ResponseUtil remains the single source of final JSON format
-5. When adding features, create new services, do not extend existing ones too much
-6. Always run tests before committing
-📘 Conclusion
+To maintain project stability and predictability:
 
-This project provides a clean, scalable, professional financial instruction engine following all assessment rules, with a future-proof structure ideal for human + AI collaboration.
+1. Keep parsing, validation, and execution logic in separate files.  
+2. Do not use regex in the parser.  
+3. Add new features via new service files if possible.  
+4. Maintain consistent error code formatting.  
+5. Keep ResponseUtil as the only source for final response structure.  
+6. Maintain one responsibility per file.  
+7. Run tests before committing any changes.  
+8. Preserve the order and format of all output fields.  
+
+---
+
+## 📚 Summary
+
+This project provides a clean, modular, and reliable financial instruction processing engine.  
+With its layered design, strict validation rules, predictable execution model, and complete test suite, it is ready for extension, scaling, or integration into a larger financial platform.
