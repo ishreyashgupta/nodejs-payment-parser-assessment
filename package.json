@@ -1,0 +1,25 @@
+{
+  "name": "backend-assessment",
+  "version": "1.0.0",
+  "description": "README.md — Payment Instruction Parser & Executor (Node.js + Express)\r 📚 Project Overview",
+  "main": "server.js",
+  "type": "module",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "mocha tests/**/*.test.js",
+    "start": "node server.js"
+    
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "chai": "^6.2.1",
+    "mocha": "^11.7.5"
+  }
+}
